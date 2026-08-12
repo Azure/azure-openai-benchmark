@@ -42,6 +42,12 @@ def num_tokens_from_messages(messages, model):
     for message in messages:
         num_tokens += tokens_per_message
         for key, value in message.items():
+            if value is None:
+                # A chat message may carry a null field, most commonly an
+                # assistant turn whose content is None because it only holds
+                # tool_calls. It adds no text tokens and must not be passed to
+                # the encoder, which raises TypeError on a non-string value.
+                continue
             num_tokens += len(encoding.encode(value))
             if key == "name":
                 num_tokens += tokens_per_name
